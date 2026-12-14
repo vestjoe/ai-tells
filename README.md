@@ -2,13 +2,12 @@
 
 ai-tells gives Codex and Claude Code three writing skills. Start with your notes or a draft you already have. You decide when to ask for feedback and which suggestions to take.
 
-| Ask for | Example | What you get |
-| --- | --- | --- |
-| A draft | “Turn `notes.md` into a handover for the next shift.” | The writer saves one file, `notes.draft.md`. |
-| A review | “Does this email sound robotic?” | The auditor quotes the lines that get in the way and suggests fixes. You keep the original text. |
-| An edit | “Apply findings 1 and 3 to `handover.md`.” | The editor saves the original, makes just those changes and checks them against the source. |
-
 The writer uses the facts in your notes. It can lead with what the next shift should do, even when you put that instruction last. It keeps the sequence of events straight and follows any order you specify. A [voice profile](#voices) is optional.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+  <img alt="The writer turns notes into one draft. For that draft or your own, you can ask for a review, request edits directly, or choose which review findings to apply. The editor saves the original file and checks changes against the source. A voice profile is optional for all three skills." src="assets/flow-light.svg">
+</picture>
 
 ## Install
 
@@ -44,7 +43,15 @@ The first time the auditor runs, `vale sync` downloads the pinned rule packs. It
 
 ## Use
 
-Ask in your own words or name `ai-tells-writer`, `ai-tells-auditor` or `ai-tells-editor` in Codex. In Claude Code you can also run a skill directly.
+Ask in your own words or name `ai-tells-writer`, `ai-tells-auditor` or `ai-tells-editor` in Codex.
+
+| Ask for | Example | What you get |
+| --- | --- | --- |
+| A draft | “Turn `notes.md` into a handover for the next shift.” | The writer saves one file, `notes.draft.md`. |
+| A review | “Does this email sound robotic?” | The auditor quotes the lines that get in the way and suggests fixes. You keep the original text. |
+| An edit | “Apply findings 1 and 3 to `handover.md`.” | The editor saves the original, makes just those changes and checks them against the source. |
+
+In Claude Code you can also run a skill directly.
 
 ```
 /ai-tells:ai-tells-writer notes/chapter4-outline.md
