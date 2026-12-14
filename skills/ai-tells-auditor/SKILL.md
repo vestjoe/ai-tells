@@ -1,26 +1,26 @@
 ---
 name: ai-tells-auditor
-description: Audits prose for AI tells and autopilot writing and reports ranked findings with fixes. It never edits the text. Fixes go through ai-tells-editor, which it runs in the same answer when the user wants them. Runs a pinned Vale config plus a judgment pass for stock phrases, inflated words, set-up-and-reveal framing, filler, hedges, em dashes, uniform rhythm, invented specifics, unsourced claims, and false balance, and checks the draft against a voice profile when one is named. Use it whenever the user asks whether text, including a short email or message pasted into the chat, "sounds robotic", "sounds like AI/ChatGPT", or is "too wordy"; wants a draft, README, chapter, post, email, doc, or PR description checked, reviewed, or "de-AI'd"; or asks to run Vale or sort out which Vale findings matter. Use it before answering from your own read, even for a two-line message, since its checks catch tells a quick read misses. When the user has the notes, outline, or brief a draft came from and wants the draft edited against them, use ai-tells-editor instead.
+description: Reviews a draft for AI tells, unsupported claims, and awkward writing. Use for a report on a file or pasted text, questions about sounding robotic or wordy, and Vale reviews. Ranks suggestions using the source, voice, and purpose of the piece. Leaves the original alone and hands requested edits to ai-tells-editor.
 argument-hint: "<file, folder, or pasted text>"
 ---
 
 # AI tells auditor
 
-Find the places where a document reads as written on autopilot, by a person or a model, and say how to fix each one.
+Find the passages that sound formulaic and say how to improve them. Style alone can't tell you who wrote a piece.
 
-1. **Vale** checks wording: stock phrases, inflated verbs and nouns, filler, hedges, passives, em dashes, sentence rhythm. It's fast, repeatable, and gives exact line and column numbers.
-2. **A judgment pass** checks what Vale can't: invented facts, claims about people with no source, false balance, repeated section formulas, generic text. The checklist is in `references/review-prompt.md`.
-3. **A voice check** compares the draft with a voice profile, when the user names one or the draft came from ai-tells-writer.
+1. **Vale** flags stock wording, filler, hedges and patterns in punctuation or rhythm. It gives exact line and column numbers.
+2. **A judgment pass** looks for unsupported claims and problems with the argument or structure. The checklist is in `references/review-prompt.md`.
+3. **A voice check** compares the draft with a profile only on request.
 
-Read `references/standard.md` first. It holds the rules the writer drafts to and the editor edits to, and this skill reports where a draft misses them.
+Read `references/standard.md` first. If `${CLAUDE_SKILL_DIR}` is unset, use the folder containing this SKILL.md. To run the editor, follow `../ai-tells-editor/SKILL.md`.
 
-Report first, and don't edit. If the user typed a file, folder, or text after the command, audit that; if they typed nothing, ask what to audit. This skill never changes the text, even when the user asks for fixes. The editor makes every change, and it fixes against the same standard this report checks (see section 7).
+Review only when asked. Report your findings and leave the text alone, including short messages pasted into chat. Ask for the text if the request omits it.
 
 ## 1. Get the text
 
 - **Files or folders:** use the paths as given. The config covers `.md` and `.txt`.
 - **Pasted text:** pipe it to the script on stdin. It's linted as Markdown.
-- **Other formats** (`.docx`, `.html`, `.rst`, a Google Doc): extract the prose to a Markdown file in a scratch directory, lint that, and map line numbers back to quotes when you report.
+- **Other formats** such as `.docx` or a Google Doc need a scratch copy. Extract the prose to Markdown and lint that file. Quote the original when you report.
 
 ## 2. Run Vale
 
@@ -56,23 +56,21 @@ Raw Vale output repeats itself and flags text that's fine. Turn it into a short 
 
 ## 4. The judgment pass
 
-Read `references/review-prompt.md` and apply its twelve checks to the document. The checks cover content, structure, framing, and tone. Follow its rules: report only what you can quote, say when you're unsure, and don't pad the list. If the user supplied source material, check the document's claims against it. Also read the draft against the standard's "Linked sentences" section, and report each run of short, unlinked sentences with a quote.
+Read `references/review-prompt.md` and apply its twelve checks. Compare claims with any supplied source and look for missing details that matter. Distinguish contradictions from claims that need a source. Read for the intended reader. Can they follow the reasoning, picture the scene or answer the request? Quote the point where they might stumble and explain why.
 
 ## 5. Check the voice
 
-Run this step only when the user names a voice or the draft came from ai-tells-writer. Find the profile the way the standard's "The voice" section says. With no voice named, the draft's own voice is the voice, and the standard says to skip this comparison.
-
-Measure the draft. For pasted text, save it to a file in a scratch directory first.
+Skip this step unless the user requested a profile. Find it as described in the standard. If the profile includes sample statistics, measure the draft with the command below. For pasted text, save it to a file in a scratch directory first.
 
 ```bash
 <skill-dir>/../ai-tells-writer/scripts/voice_stats.py --json path/to/draft.md
 ```
 
-Compare the output with the profile's Numbers section: `sentence_median` and `sentence_p90` with its sentence length, `paragraph_median` with its paragraph length, and `question_share`, `contractions_per_100_words`, and `person_per_1000_words` with its lines on questions, contractions, and person. The script leaves lists and headings out, so read the draft's layout against the profile's Lists and Headings lines yourself. Then read the draft for each habit the profile lists to avoid. Report each gap under `## Voice` with the number or quote and the profile line it misses.
+Compare any measurements with the samples. Check layout and both habit lists by reading the draft. Under `## Voice`, quote an example of each gap that matters and explain its effect. An unusual number alone is a reason to look closer.
 
 ## 6. Report
 
-Use this structure. Leave out any section with nothing in it.
+For a short text, answer the question directly and give the few most useful findings. For a longer review, use the sections below that apply. Number findings across sections so the user can pick edits. Save a report file only if asked.
 
 ```markdown
 ## Summary
@@ -103,13 +101,11 @@ A robust estimator.
 
 `<!-- vale off -->` and `<!-- vale on -->` turn every rule off. Mention these in the report when the writer wants to keep a flagged passage. Adding them changes the document, so that's the editor's job.
 
-## 7. Hand off fixes
+## 7. Hand off requested edits
 
-When another skill runs this one for the report only, save the report to the path it gives and stop. Don't run the editor.
+Stop at the report unless the user explicitly asks for edits. A question about how a message sounds calls for a review alone.
 
-When the user wants the fixes, run the editor skill (`/ai-tells:ai-tells-editor`) in the same answer. Do the same, without being asked, for pasted text short enough to send as-is (an email, a message, a bio, a paragraph): the user wants to send it soon, and a fixed version is more useful than an offer. If the user hasn't asked for fixes and the text is a file or long, end the report with an offer to run the editor on all the findings or on the ones the user picks.
-
-When the user picks findings, mark each picked one in the report with `[fix]` and tell the editor to fix only those. Save the report to a file in a scratch directory, and give the editor the draft, the report, the notes or brief if the user has them, and the voice if one was named. The editor makes every change to the standard and checks its own edit.
+For requested edits, pass the draft, findings, source and any requested voice to `../ai-tells-editor/SKILL.md`. If the user picked findings, mark them `[fix]` and pass along that scope. Keep the report in context unless the user asked for a file.
 
 ## What's in the config
 

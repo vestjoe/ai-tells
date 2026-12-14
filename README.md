@@ -1,53 +1,50 @@
 # ai-tells
 
-ai-tells is a Claude Code plugin for writing from your notes. It drafts in your voice, then finds the phrasing that makes text read as AI and fixes it. It never adds a fact your notes don't have. Where a fact is missing, it leaves a bracketed placeholder for you to fill.
+ai-tells gives Codex and Claude Code three writing skills. Start with your notes or a draft you already have. You decide when to ask for feedback and which suggestions to take.
 
-- **Write a draft from your notes.** `/ai-tells:ai-tells-writer` turns notes, an outline, or a brief into connected paragraphs and keeps every point in order. It then checks and edits its own draft, and leaves the first draft and the audit report next to the finished one. It also lists any sentence that isn't in your notes, and you decide whether it stays.
-- **Write in your own voice.** Give Claude samples of your writing, such as posts, reports, or a book, and it builds a voice profile from them. Drafts then follow your sentence length, layout, and habits. The profile stays on your machine and never quotes your samples. Without one, the writer uses the `plain` voice. See [Voices](#voices).
-- **Check a draft for AI tells.** `/ai-tells:ai-tells-auditor` works on any draft, whether you or a model wrote it. It ranks what it finds and gives a fix for each. It catches stock phrases, inflated words, filler, hedges, em dashes, and sentences that all run the same length. It also flags what a linter can't see, such as invented details and claims with no source. It reports and leaves the text alone.
-- **Fix a draft.** `/ai-tells:ai-tells-editor` rewrites the flagged sentences in your voice and cuts repeats and summaries. A script then compares the edit with your notes, or with the original when you have no notes. Any number, name, or quote the edit added becomes a placeholder.
+| Ask for | Example | What you get |
+| --- | --- | --- |
+| A draft | “Turn `notes.md` into a handover for the next shift.” | The writer saves one file, `notes.draft.md`. |
+| A review | “Does this email sound robotic?” | The auditor quotes the lines that get in the way and suggests fixes. You keep the original text. |
+| An edit | “Apply findings 1 and 3 to `handover.md`.” | The editor saves the original, makes just those changes and checks them against the source. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-  <img alt="Notes go to the writer, which makes a draft. The auditor checks that draft, or one you already have, and writes a ranked report. The editor applies the fixes and checks that no fact was added. A voice built from your writing feeds all three skills, and all three read one rules file, standard.md." src="assets/flow-light.svg">
-</picture>
+The writer uses the facts in your notes. It can lead with what the next shift should do, even when you put that instruction last. It keeps the sequence of events straight and follows any order you specify. A [voice profile](#voices) is optional.
 
 ## Install
 
-You need Vale on your `PATH`:
+Drafting needs only the skills. Install Python 3 for edit checks and [Vale](https://vale.sh/docs/install) for reviews. Building a voice profile uses both.
 
 ```bash
-brew install vale    # or see https://vale.sh/docs/install
+brew install vale    # macOS
 ```
 
-**As a plugin** (Claude Code):
+**Claude Code**
 
 ```
 /plugin marketplace add vestjoe/ai-tells
 /plugin install ai-tells@ai-tells
 ```
 
-**By hand:** copy the skill folders into your skills directory.
+**Codex CLI**
+
+```bash
+codex plugin marketplace add vestjoe/ai-tells
+codex plugin add ai-tells@ai-tells
+```
+
+For a manual install, copy all three skill folders together so each can find the others. Use `~/.agents/skills/` for Codex or `~/.claude/skills/` for Claude Code.
 
 ```bash
 git clone https://github.com/vestjoe/ai-tells.git
-cp -R ai-tells/skills/ai-tells-* ~/.claude/skills/
+mkdir -p ~/.agents/skills
+cp -R ai-tells/skills/ai-tells-* ~/.agents/skills/
 ```
 
-On first use the skill runs `vale sync` to fetch the third-party packs, so it needs network access once.
+The first time the auditor runs, `vale sync` downloads the pinned rule packs. It needs network access for that step.
 
 ## Use
 
-Ask Claude in your own words:
-
-- "Write a draft from `chapter5-notes.md` in my voice."
-- "Build a voice called `my-voice` from the files in `~/writing/samples/`."
-- "Check `docs/launch-post.md` for AI tells."
-- "Does this email sound like ChatGPT wrote it?" followed by the pasted text.
-- "Tighten this README and fix what you find." The auditor reports, and the editor makes the fixes.
-- "Edit `chapter4.md` against my outline in `chapter4-outline.md`."
-
-Or run a skill by name, with the files after it:
+Ask in your own words or name `ai-tells-writer`, `ai-tells-auditor` or `ai-tells-editor` in Codex. In Claude Code you can also run a skill directly.
 
 ```
 /ai-tells:ai-tells-writer notes/chapter4-outline.md
@@ -56,13 +53,23 @@ Or run a skill by name, with the files after it:
 /ai-tells:ai-tells-editor drafts/chapter4.md notes/chapter4-outline.md
 ```
 
-The writer saves its draft next to the notes as `<notes-name>.draft.md`. It audits that draft into `<notes-name>.audit.md`, then edits a copy into `<notes-name>.final.md`. The editor's own files, `<notes-name>.final.orig.md` and `<notes-name>.final.claims.md`, stay beside them. With no voice named, the writer uses `plain`.
+**Drafting.** Paste notes to get a draft in chat, or give the writer a file and it saves `<notes-name>.draft.md` beside it. If a missing detail would change the piece, the writer can ask one question. Ask for a draft now to skip the question. Essential gaps can stay as placeholders such as `[date]`. Drafting ends there unless you ask for more.
 
-The auditor reports and leaves the file alone. To apply fixes, ask for them or pick findings from its report, and it hands those to the editor. For a short text pasted into the chat, such as an email or a message, it runs the editor without being asked and shows the fixed text.
+**Reviewing.** Ask for feedback on a file, folder or pasted text. The auditor uses Vale to find stock wording and reads for problems such as unsupported claims, unclear instructions and repeated openings. Supply the source if you want a comparison. You get the findings in chat unless you ask for a report file.
 
-The editor saves the original as `<name>.orig.md` and edits the draft in place. It runs `scripts/check_edit.py` to confirm the edit didn't add a fact. With notes, the script checks facts against the notes alone. Without notes, it checks them against the original draft.
+**Editing.** Ask for a general edit, specify a change directly or pick findings from a review. For a file, the editor saves the original as `<name>.orig.md` and edits in place. It chooses a fresh backup name if one already exists. For pasted text, it replies with the edited version. The editor checks the result against your notes if supplied, or against the original draft. Ask for a detailed change log or claim-by-claim comparison if needed.
 
-You can also run the linter pass yourself. From a clone of this repo:
+## Voices
+
+By default, the writer chooses wording and rhythm for the reader and occasion. The editor keeps the voice in the draft. To use a profile, ask for it by name, including the bundled [plain](skills/ai-tells-writer/voices/plain.md) voice for everyday language.
+
+To build your own, ask “Build a voice called `my-voice` from the files in `~/writing/samples/`.” The writer measures the samples, asks about layout and records habits to keep or avoid. The measurements describe the samples. You can vary sentence length and layout in each draft. The writer makes up fresh examples and checks the profile for copied runs of eight or more words.
+
+Keep samples outside repositories. Profiles live in `~/.claude/voices/<name>.md` for both Codex and Claude Code, so they survive plugin updates. When you request a voice, the skills look there first and then in the bundled voices.
+
+## Run Vale directly
+
+From a clone of this repository, you can run the wording checks on their own.
 
 ```bash
 skills/ai-tells-auditor/scripts/audit.sh draft.md              # one line per finding
@@ -71,41 +78,20 @@ skills/ai-tells-auditor/scripts/audit.sh --json draft.md       # Vale's JSON
 pbpaste | skills/ai-tells-auditor/scripts/audit.sh             # the clipboard (macOS)
 ```
 
-`audit.sh` exits 1 when Vale reports any `error`, so it works as a CI gate.
-
-## Voices
-
-A voice profile tells the writer how someone writes. It's one Markdown file with:
-
-- **Numbers** measured from writing samples, such as sentence and paragraph length. Headings, tables, and list items don't count, because they show how a document was laid out, not how its writer writes.
-- **Layout**: when to use lists and headings, and how long a paragraph runs. The writer asks you for these instead of copying the samples' layout. With no answer, drafts use connected paragraphs, with lists only for ordered steps or values the reader looks up.
-- **Habits to keep**, each with a short example of connected sentences written for the profile.
-- **Habits to avoid**, taken from the auditor's warnings and errors on the samples, so the writer doesn't learn them.
-
-Person (`I`, `we`, or `you`) isn't part of a voice. The writer picks it for each piece from the notes, and asks when the notes don't make it clear.
-
-The plugin comes with one voice, `plain`, in `skills/ai-tells-writer/voices/plain.md`. It's the default, and the example of the format.
-
-To build your own, ask Claude to build a voice from your writing samples and give it a name. The writer follows `references/build-voice.md`. It measures the samples, then asks you about the layout for new writing. It runs the auditor on the samples, then writes the habits in new words and runs the auditor on the profile's own examples. Last, `scripts/check_voice.py` confirms the profile doesn't copy any run of 8 or more words from the samples.
-
-Your profiles live in `~/.claude/voices/<name>.md`, outside the plugin, so they survive updates and reinstalls. The writer looks there first, then at the voices that come with the plugin.
-
-**Keep profiles and samples out of repositories.** Samples are often private, such as a book or client reports. Work on them in a scratch folder, and save the profile only to `~/.claude/voices/`.
+`audit.sh` exits 1 on an error-level finding, so it can serve as a CI gate. During a review, every finding is advice. The auditor considers the sentence in context before recommending a change.
 
 ## How it works
 
-The skills share one rules file, `skills/ai-tells-auditor/references/standard.md`. It sets what a draft may say and how a voice applies. It also lists the AI tells to remove and says how to keep sentences linked. The writer and the editor both work to it, and the auditor reports where a draft misses it.
-
-The auditor works in two passes. [Vale](https://vale.sh) checks the wording with a pinned config. Then Claude reads the content for problems Vale doesn't catch, from invented specifics and unsourced claims about people to false balance and section formulas that repeat. You get one ranked list of findings with a fix for each.
+All three skills share [the standard](skills/ai-tells-auditor/references/standard.md) for preserving the source and using a voice. The auditor and editor also consult its guidance on AI tells.
 
 ## What's in the skills
 
-In `skills/ai-tells-auditor/`:
+### `skills/ai-tells-auditor/`
 
-- `SKILL.md`: the audit steps Claude follows. It reports and doesn't edit.
+- `SKILL.md`: the steps for the audit. It reports and doesn't edit.
 - `references/standard.md`: the shared standard that all three skills read.
 - `.vale.ini`: turns on `Custom` and five packs, each pinned to a release:
-  - [vale-ai-tells](https://github.com/tbhb/vale-ai-tells): AI-writing patterns.
+  - [vale-ai-tells](https://github.com/tbhb/vale-ai-tells) checks for AI writing patterns.
   - [proselint](https://github.com/vale-cli/proselint): clichés and redundancy.
   - [write-good](https://github.com/vale-cli/write-good): weasel words.
   - [Microsoft](https://github.com/vale-cli/Microsoft) and [Google](https://github.com/vale-cli/Google): sentence length, adverbs, jargon, tense, and contractions.
@@ -115,26 +101,26 @@ In `skills/ai-tells-auditor/`:
 - `references/review-prompt.md`: the checklist for the judgment pass. It also works as a prompt for a person or another model.
 - `scripts/audit.sh`: runs Vale with this config and prints one line per finding. It fetches the packs first if they're missing.
 
-In `skills/ai-tells-writer/`:
+### `skills/ai-tells-writer/`
 
 - `SKILL.md`: the drafting steps.
 - `references/build-voice.md`: the steps for building a voice from samples.
-- `voices/plain.md`: the default voice.
+- `voices/plain.md`: an optional voice and example profile.
 - `scripts/voice_stats.py`: measures samples for a profile's numbers.
 - `scripts/check_voice.py`: finds runs of 8 or more words a profile copied from its samples.
 
-In `skills/ai-tells-editor/`:
+### `skills/ai-tells-editor/`
 
 - `SKILL.md`: the editing steps, with or without notes.
-- `scripts/check_edit.py`: compares the original and the edit and prints cut, reworded, and new sentences, plus any section that grew. It flags as `FACT` any number, name, quoted string, or code span the source lacks, and any fenced code block that differs from the source. It exits 1 when it finds one.
+- `scripts/check_edit.py` compares sentences and flags possible new numbers, names, quotes and code as `FACT`. These flags cause exit code 1. It also prints `CHECK` warnings for possible names at sentence starts and for some changes in negation or number order in otherwise matching sentences. Warnings leave the exit code alone. A result of `new facts 0` means the script didn’t flag any new fact tokens. The editor still reads for missing details and changes in meaning.
 
 ## How to read the results
 
 <!-- vale off -->
-- **Level** ranks how much a fix is likely to help. `error` items (service filler, "not just X, but Y", "In summary") are rarely worth keeping. `suggestion` items (passives, hedges, single em dashes) are often fine; check them when the text reads flat.
-- **A hit is a prompt, not a verdict.** "Robust" is a real property of a statistic, and "studies show" is fine with a citation after it. Reread the sentence and keep it if it says something specific.
+Vale ranks wording issues by level. “In summary” often introduces a repeat. A passive verb or a single em dash may be fine. “Robust” can describe a real property of an estimator. Keep wording that helps the reader.
+
+Use the [review checklist](skills/ai-tells-auditor/references/review-prompt.md) to check for problems Vale misses, including unsupported quotes or claims about people.
 <!-- vale on -->
-- **Vale can't judge content.** Invented facts, unsourced claims about people, and false balance need a careful read. The skill's second pass covers them.
 
 ## Turning rules off
 
@@ -155,6 +141,8 @@ python3 tests/test_tells.py    # or: pytest. Needs vale on PATH, or VALE=/path/t
 ```
 
 Most tests use `tests/vale.ini`, which turns on `Custom` only, so a pack update doesn't change them. Tests that call `audit.sh` use the full config.
+
+The [blind writing comparison](evals/writing/README.md) gives two independent Codex writers the same six assignments, one with ai-tells and one without it. Use `--drafts` for first drafts from notes. Readers compare both versions with the source before learning who wrote each one.
 
 ## Extending
 

@@ -1,7 +1,7 @@
 {
   "name": "ai-tells",
-  "version": "0.5.1",
-  "description": "Claude Code skills that draft from your notes in your voice. They catch the phrasing that makes text read as AI and fix it without adding facts your notes don't have.",
+  "version": "0.7.0",
+  "description": "Draft from notes in Claude Code or Codex. Choose a voice if you like, ask for a review of AI tells or unsupported claims, and apply only the edits you want.",
   "author": {
     "name": "Joe Vest",
     "url": "https://github.com/vestjoe"

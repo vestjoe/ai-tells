@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from collections import namedtuple
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, 'vale.ini')
@@ -422,6 +423,128 @@ def test_check_edit_lists_a_new_sentence_start_without_failing():
     assert 'CHECK' not in check_edit('Dana runs it.\n', 'Dana runs it nightly.\n').stdout
 
 
+def test_check_edit_keeps_quoted_status_and_code_after_sentence_break():
+    notes = 'Report. “Success”. Command. `make test`.\n'
+    out = check_edit('The report arrived.', 'It said “Success” after `make test`.', notes)
+    assert out.returncode == 0, out.stdout
+    out = check_edit('It ran.', 'It ran. “Success”. `make test` passed.')
+    assert out.returncode == 1 and out.stdout.count('FACT:') == 2, out.stdout
+
+
+def test_check_edit_distinguishes_a_quote_from_a_number_or_code():
+    for source in ('It took 42 days.', 'Use `42`.'):
+        out = check_edit(source, 'She said “42”.')
+        assert out.returncode == 1 and 'FACT:     "42"' in out.stdout, out.stdout
+
+
+def test_check_edit_warns_about_reversed_claims_against_notes():
+    notes = '- We did not test the backup.\n- We checked 18 returns and held 6.\n'
+    draft = 'We did test the backup. We checked 6 returns and held 18.\n'
+    out = check_edit(draft, draft, notes)
+    assert out.returncode == 0, out.stdout
+    assert 'CHECK:    negation changed' in out.stdout and 'CHECK:    numbers reordered' in out.stdout, out.stdout
+    assert 'source: We did not test the backup.' in out.stdout, out.stdout
+    assert 'CHECK:' not in check_edit(draft, draft).stdout
+
+
+def test_check_edit_leaves_a_contraction_and_number_format_alone():
+    before = "We did not test 1,000 backups on 2 hosts."
+    after = "We didn’t test 1000 backups on 2 hosts."
+    out = check_edit(before, after)
+    assert out.returncode == 0 and 'CHECK:' not in out.stdout, out.stdout
+
+
+def test_check_edit_warns_when_edit_drops_a_negative_contraction():
+    for before, after in (("We didn’t retry those imports.", "We retried those imports."),
+                          ("The import can't run.", "The import can run."),
+                          ("The import won't run.", "The import will run.")):
+        out = check_edit(before, after)
+        assert out.returncode == 0 and 'CHECK:    negation changed' in out.stdout, out.stdout
+
+
+WRITING = Path(HERE).parent / 'evals' / 'writing' / 'compare.py'
+
+
+def writing_step(step, path, *args, ok=True):
+    out = subprocess.run([sys.executable, str(WRITING), step, str(path), *args], capture_output=True, text=True)
+    assert out.returncode == (0 if ok else 2), (out.stdout, out.stderr)
+    return out.stdout if ok else out.stderr
+
+
+def test_second_writing_set_has_distinct_assignments():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / 'run'
+        writing_step('prepare', root, '--second')
+        first = json.loads((WRITING.parent / 'cases.json').read_text())
+        second = json.loads((root / 'cases.json').read_text())
+        assert len(first) == len(second) == 6
+        assert len({c['id'] for c in first + second}) == 12
+        assert 'exists' in writing_step('prepare', root, ok=False).lower()
+
+
+def test_first_draft_comparison_uses_fresh_notes_and_default_skills():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / 'run'
+        writing_step('prepare', root, '--drafts')
+        cases = json.loads((root / 'cases.json').read_text())
+        earlier = {c['id'] for filename in ('cases.json', 'second.json')
+                   for c in json.loads((WRITING.parent / filename).read_text())}
+        assert len(cases) == len({c['id'] for c in cases} - earlier) == 6
+        brief = (root / 'ai-tells' / 'brief.md').read_text()
+        assert 'default behavior' in brief and 'plain voice' not in brief and 'run the audit' not in brief
+        for case in cases:
+            assert case['notes'] and 'draft' not in case
+            for arm in ('plain-codex', 'ai-tells'):
+                task = root / arm / case['id']
+                assert (task / 'request.md').read_text().strip() == case['request']
+                assert (task / 'notes.md').read_text().splitlines() == ['- ' + n for n in case['notes']]
+
+
+def test_writing_comparison_hides_identity_and_decodes_grades():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / 'run'
+        writing_step('prepare', root)
+        cases = json.loads((root / 'cases.json').read_text())
+        assert any('notes' in c for c in cases) and any('draft' in c for c in cases)
+        assert 'final.md' in writing_step('blind', root, ok=False)
+        assert not (root / 'judge').exists()
+        for case in cases:
+            a, b = (root / arm / case['id'] for arm in ('plain-codex', 'ai-tells'))
+            assert {p.name: p.read_bytes() for p in a.iterdir()} == {p.name: p.read_bytes() for p in b.iterdir()}
+            (a / 'final.md').write_text('First version')
+            (b / 'final.md').write_text('Second version')
+            (b / 'question.md').write_text('Private follow-up')
+        (b / 'final.md').write_text('My ai-tells report')
+        assert 'identifying text' in writing_step('blind', root, ok=False)
+        (b / 'final.md').write_text('Second version')
+        writing_step('blind', root)
+        writing_step('reverse', root)
+        assert 'grade.json' in writing_step('collect', root, ok=False)
+        first_positions = 0
+        for i, case in enumerate(cases):
+            d = root / 'judge' / case['id']
+            source = 'notes.md' if 'notes' in case else 'draft.md'
+            assert {p.name for p in d.iterdir()} == {'request.md', source, 'A.md', 'B.md'}
+            choices = {s: (d / (s + '.md')).read_text().strip() for s in 'AB'}
+            assert set(choices.values()) == {'First version', 'Second version'}
+            other = root / 'reversed' / 'judge' / case['id']
+            assert (other / 'A.md').read_bytes() == (d / 'B.md').read_bytes()
+            assert (other / 'B.md').read_bytes() == (d / 'A.md').read_bytes()
+            side = 'A' if choices['A'] == 'Second version' else 'B'
+            first_positions += side == 'A'
+            grade = dict(choice=side if i else 'tie', reason='Both say “version”.', A_issue='', B_issue='')
+            (d / 'grade.json').write_text(json.dumps(grade))
+            (other / 'grade.json').write_text(json.dumps(grade))
+        assert abs(2 * first_positions - len(cases)) <= 1
+        result = json.loads(writing_step('collect', root))
+        assert result['counts'] == {'plain-codex': 0, 'ai-tells': len(cases) - 1, 'tie': 1}
+        flipped = json.loads(writing_step('collect', root / 'reversed'))
+        assert flipped['counts'] == {'plain-codex': len(cases) - 1, 'ai-tells': 0, 'tie': 1}
+        grade[side + '_issue'] = 'Lost an example.'
+        (d / 'grade.json').write_text(json.dumps(grade))
+        assert 'material issue' in writing_step('collect', root, ok=False)
+
+
 def test_version_is_bumped_when_the_skill_changes():
     # Installed plugins update only when plugin.json's version changes. Skipped outside git or before the first tag.
     root = os.path.join(HERE, '..')
@@ -546,7 +669,7 @@ STANDARD = os.path.join(SKILLS, 'ai-tells-auditor', 'references', 'standard.md')
 def test_standard_has_its_sections_and_passes_the_auditor():
     with open(STANDARD, encoding='utf-8') as fh:
         heads = [l[3:].strip() for l in fh if l.startswith('## ')]
-    assert heads == ['The source', 'The voice', 'AI tells', 'Linked sentences'], heads
+    assert heads == ['The source', 'The voice', 'AI tells'], heads
     out = subprocess.run([AUDIT, '--min=warning', STANDARD], capture_output=True, text=True, env=dict(os.environ, VALE=VALE or ''))
     assert out.returncode == 0 and not [l for l in out.stdout.splitlines() if l[:1].isdigit()], out.stdout
 
@@ -571,21 +694,18 @@ def skill_text(name):
     return frontmatter(os.path.join(SKILLS, name, 'SKILL.md'))
 
 
-LINK_RULE = "Don't split a connected sentence"
-
-
 def test_auditor_reports_and_hands_fixes_to_the_editor():
     fields, text = skill_text('ai-tells-auditor')
     assert 'references/standard.md' in text
     assert '## Voice' in text and 'voice_stats.py' in text
     assert 'ai-tells-editor' in text
-    assert 'Fix, when asked' not in text and LINK_RULE not in text
+    assert 'Stop at the report unless' in text and 'without being asked' not in text
 
 
 def test_editor_rewrites_against_the_standard():
     fields, text = skill_text('ai-tells-editor')
     assert 'standard.md' in text and 'new facts 0' in text
-    assert "Don't reword" not in text and 'NEW 0' not in text and LINK_RULE not in text
+    assert '[fix]' in text and 'limit changes to those findings' in text
     assert '[notes]' in fields['argument-hint'], fields
     assert 'python3 ${CLAUDE_SKILL_DIR}' not in text and '${CLAUDE_SKILL_DIR}/scripts/check_edit.py' in text
 
@@ -593,10 +713,10 @@ def test_editor_rewrites_against_the_standard():
 def test_writer_points_at_its_own_files():
     fields, text = frontmatter(os.path.join(WRITER, 'SKILL.md'))
     assert fields['allowed-tools'] == ('Bash(${CLAUDE_SKILL_DIR}/scripts/*) '
-        'Bash(${CLAUDE_SKILL_DIR}/../ai-tells-auditor/scripts/*) Bash(${CLAUDE_SKILL_DIR}/../ai-tells-editor/scripts/*)'), fields
-    assert '${CLAUDE_SKILL_DIR}/references/build-voice.md' in text
+        'Bash(${CLAUDE_SKILL_DIR}/../ai-tells-auditor/scripts/*)'), fields
+    assert 'references/build-voice.md' in text
     assert '~/.claude/voices/' in text and 'standard.md' in text
-    assert '.audit.md' in text and '.final.md' in text
+    assert '.draft.md' in text and '.audit.md' not in text and '.final.md' not in text
 
 
 def test_voice_stats_reads_a_word_export():
@@ -655,7 +775,7 @@ def test_build_steps_run_scripts_the_way_allowed_tools_approves():
 def test_rules_live_only_in_the_standard():
     for name in os.listdir(SKILLS):
         _, text = skill_text(name)
-        assert LINK_RULE not in text and 'never add a number' not in text.lower(), name
+        assert 'never add a number' not in text.lower(), name
         assert 'standard.md' in text, name
 
 
@@ -670,11 +790,10 @@ def test_the_cause_rule_lives_only_in_the_standard():
         assert CAUSE_RULE not in text and "notes don't give is a new fact" not in text, name
 
 
-def test_auditor_stops_at_the_report_when_another_skill_runs_it():
-    _, text = skill_text('ai-tells-auditor')
-    assert 'When another skill runs this one for the report only' in text
+def test_writer_stops_after_one_draft_with_no_default_profile():
     _, text = skill_text('ai-tells-writer')
-    assert 'Run it for the report only' in text
+    assert 'Stop after the draft' in text and 'voice profile only on request' in text
+    assert 'voice_stats.py' not in text and '`plain`' not in text
 
 
 def main():

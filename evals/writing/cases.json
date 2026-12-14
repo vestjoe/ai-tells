@@ -1,0 +1,52 @@
+[
+  {
+    "id": "night-shift",
+    "request": "Write a short first-person passage for a book about learning a trade. Use the notes in notes.md. Keep the narrator's dry humor. Let the last image close the piece.",
+    "notes": [
+      "My first night running the bakery counter alone. I could name every loaf. I couldn't tell which ones had sold.",
+      "At closing I counted 11 empty spaces on the rack and wrote down 11 sales.",
+      "Ruth asked where I'd put the burnt loaves. I had thrown 4 away before opening. Empty spaces counted those too.",
+      "We crossed out 11 and wrote 7. Ruth drew a small waste column in the ledger.",
+      "The next night I made the column wider."
+    ]
+  },
+  {
+    "id": "spare-notes",
+    "request": "Turn notes.md into a brief first-person story for our museum newsletter. Keep it as short as the material warrants.",
+    "notes": [
+      "I used to give the whole tour before visitors could ask anything.",
+      "A child once asked a question that changed how I give tours. I don't have the wording here.",
+      "I now stop after the first exhibit and let people ask questions."
+    ]
+  },
+  {
+    "id": "export",
+    "request": "Turn notes.md into a short help article for a colleague whose exported file has fewer rows than expected. Address the reader directly.",
+    "notes": [
+      "Export writes only the rows visible in the table. It keeps active filters.",
+      "Example: 80 orders total, 12 marked late. With the Late filter on, the file has 12 rows.",
+      "To export all orders, choose `Clear filters`, check the row count, then choose `Export` again.",
+      "Clearing filters doesn't change the saved orders."
+    ]
+  },
+  {
+    "id": "handover",
+    "request": "Use notes.md to write a handover for the next shift. Write as our team. Make it clear what we know and what the next shift needs to do.",
+    "notes": [
+      "We checked 18 returns and held 6 for missing receipts.",
+      "We did not refund any of the 6.",
+      "The scanner stopped twice during the shift. We don't know whether that has anything to do with the missing receipts.",
+      "Next shift should check the paper log before issuing any of those refunds."
+    ]
+  },
+  {
+    "id": "repair",
+    "request": "Edit draft.md into a friendly email I can send to my building manager. Keep my request and the timing clear.",
+    "draft": "Hi Lee,\n\nI hope this email finds you well! I wanted to reach out regarding the laundry room door. On Tuesday the latch stuck again and I couldn't get in. I understand how incredibly busy you are, and I truly appreciate your help. That said, I was wondering if it would be possible for you to let me know by Friday when someone can fix it.\n\nThank you so much for your time and consideration!\n\nSam"
+  },
+  {
+    "id": "reading",
+    "request": "Tighten this short memoir passage in draft.md for a reading. Keep it in my voice.",
+    "draft": "I was, in a manner of speaking, the keeper of the family clock. Every Sunday I wound it. Every Sunday Dad checked.\n\nAfter the funeral I took it home and put it on the shelf above the sink. It was a fairly significant adjustment to have it there. The first Sunday I wound it and stood in the kitchen for a while.\n\nNobody checked."
+  }
+]

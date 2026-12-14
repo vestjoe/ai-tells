@@ -1,0 +1,51 @@
+[
+  {
+    "id": "supper",
+    "request": "Use notes.md to write a short passage for a collection of family stories. I tell this one against myself. Keep it understated.",
+    "notes": [
+      "I volunteered to make Sunday supper for my parents in my first flat.",
+      "I borrowed their big pot on Saturday. On Sunday morning I went back for a knife that could cut an onion.",
+      "When they arrived I asked whether either of them had brought salt. Dad went home for it.",
+      "I told them I'd do the washing up. Mum said she knew where we could find a sink. I remember the gist, not the exact words."
+    ]
+  },
+  {
+    "id": "platform",
+    "request": "Make a very short first-person piece for our neighborhood blog from notes.md.",
+    "notes": [
+      "For a year I took the same train to work. I didn't know anyone on the platform.",
+      "The week the station clock broke, we started talking. I can't remember who spoke first.",
+      "They fixed the clock. We still talk."
+    ]
+  },
+  {
+    "id": "headphones",
+    "request": "Use notes.md for a help page. Your reader can hear a recording in just one ear and wants to hear it in both.",
+    "notes": [
+      "The voice recorder stores one channel of speech in a stereo file. The other channel is silent.",
+      "In the player, choose `Audio`, then `Play as mono`.",
+      "Replay a few seconds to check. Speech should come through both headphones.",
+      "This affects playback only. It does not change the recording."
+    ]
+  },
+  {
+    "id": "pickup",
+    "request": "Turn notes.md into a concise message from our crew to the volunteers taking over collections tomorrow.",
+    "notes": [
+      "We packed 15 boxes. Only 9 have address labels.",
+      "The other 6 are on the low shelf. We haven't checked their addresses.",
+      "The label printer cut out once. We don't know if that's why the labels are missing.",
+      "Tomorrow's volunteers should match the 6 boxes to the collection sheet before handing them out."
+    ]
+  },
+  {
+    "id": "hall",
+    "request": "Make draft.md a friendly email that's easy for Pat to answer.",
+    "draft": "Hi Pat,\n\nI hope you're having a great week. I am reaching out to touch base about our choir rehearsal on Wednesday. We currently have the hall from 7 to 9. Would it be at all possible to get in at 6 instead so we can move the piano? We would still be out by 9. I would really appreciate it if you could let me know before Tuesday's practice.\n\nThanks again for all that you do,\nBo"
+  },
+  {
+    "id": "lessons",
+    "request": "Edit this piece in draft.md for a spoken introduction to a piano recital. Keep the way I sound.",
+    "draft": "When I started lessons, my teacher used to sit at the other end of the bench. If I missed a note, she'd say, “Again.” If I got it right, she'd say, “Again.”\n\nIt is important to note that she was a woman of very few words. I played the whole piece for her on Friday. I got to the last bar and waited.\n\nShe moved over."
+  }
+]

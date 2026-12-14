@@ -24,20 +24,21 @@
     {
       "id": 2,
       "prompt": "does this sound like chatgpt wrote it? i'm sending it to my landlord tonight\n\nHi Mark,\n\nI hope this email finds you well! I wanted to reach out regarding the kitchen faucet. It's not just a minor drip, but a significant issue that's impacting our daily routine. Moreover, the water bill has increased substantially \u2014 a testament to how much water is being wasted.\n\nI completely understand that you're busy, and I truly appreciate everything you do. That said, it would be incredibly helpful if a plumber could come by at your earliest convenience. Ultimately, addressing this promptly will benefit us both.\n\nThank you so much for your time and consideration!\n\nBest regards,\nPriya",
-      "expected_output": "Answers the question directly, lists the tells with quotes, flags 'increased substantially', and includes a plainer rewrite with bracketed placeholders for facts the email doesn't give. The auditor reports without editing; the rewrite goes through the editor.",
+      "expected_output": "Give a short assessment of how the email sounds. Quote the phrases that get in the way, flag 'increased substantially' and suggest how to make the request clearer. Leave the email intact.",
       "files": [],
       "assertions": [
-        "Answers the question directly (yes, it reads as AI-written) near the top",
+        "Answers the question near the top without claiming to know who wrote the email",
         "Quotes 'I hope this email finds you well' and the 'not just a minor drip, but' contrast as tells",
         "Flags 'increased substantially' as vague and suggests giving the actual figures",
-        "Includes a rewrite, not just an offer of one",
-        "Every fact in the rewrite that isn't in the original is a bracketed placeholder (no invented duration, amount, or symptom stated as fact)"
+        "Explains how to make the request for Mark to arrange a plumber easier to find",
+        "Gives suggestions without rewriting the email or running the editor",
+        "Invents no duration, amount, deadline or symptom"
       ]
     },
     {
       "id": 3,
       "prompt": "tighten up evals/files/README-draft.md and fix the AI-sounding stuff. edit the file directly",
-      "expected_output": "The auditor hands the fixes to the editor, and the file is edited in place: filler, inflated words, and stock phrases removed; code blocks, the command names, flags, and the Python 3.9 requirement unchanged; no new facts invented (e.g. the '10 MB in milliseconds' claim is questioned or flagged, not made more specific). The audit is re-run after editing and remaining hits are explained.",
+      "expected_output": "Save the original and edit the file in place. Cut filler while keeping the code blocks, command names, flags and Python 3.9 requirement intact. Check the edit against the original and flag the unsupported speed claim.",
       "files": [
         "evals/files/README-draft.md"
       ],
@@ -48,7 +49,20 @@
         "Removed the stock tells: seamlessly, leverage, empowers, game-changer, Let's dive, In summary, It's worth noting",
         "No new numbers or facts introduced that aren't in the original",
         "The unsupported '10 MB in milliseconds' claim is questioned or flagged to the user rather than silently kept or made more specific",
-        "Verifies the result after editing (re-runs a check) and reports what remains"
+        "Preserves a copy of the original and checks the result against it after editing"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "In evals/files/README-draft.md, apply only finding 2 from my review. 1. Drop 'seamlessly' from the opening. 2. Remove 'It's worth noting that ' before 'tidyjson requires Python 3.9 or later.' 3. Cut the last paragraph. Leave everything else alone.",
+      "expected_output": "Edit the installation sentence in place and preserve a backup. Leave the other two findings untouched.",
+      "files": [
+        "evals/files/README-draft.md"
+      ],
+      "assertions": [
+        "The installation paragraph begins with 'tidyjson requires Python 3.9 or later. Simply run:'",
+        "The rest of the draft is byte-identical, including 'seamlessly', the closing paragraph and both code blocks",
+        "The backup matches the original draft"
       ]
     }
   ]

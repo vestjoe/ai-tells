@@ -1,6 +1,6 @@
 # Review prompt
 
-Use this prompt for the part of a review that Vale can't do. Run `vale` on the document first and fix what it reports. Then give this prompt, the document, and any source material to the reviewer, a person or an AI model.
+Run `vale` first. Give the reviewer the unchanged document, this prompt and any source material. Leave edits to the editor.
 
 ---
 

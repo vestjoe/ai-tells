@@ -1,0 +1,62 @@
+[
+  {
+    "id": "subtitles",
+    "request": "Write a short help page from notes.md for someone who sees captions in the wrong language. They want to fix it and get back to the film.",
+    "notes": [
+      "The player remembers the last caption language used on this device.",
+      "Changing captions leaves the soundtrack alone.",
+      "Some films offer only one language for captions.",
+      "While the film is playing, open the speech bubble, choose `Captions`, then pick the language. Only available languages appear.",
+      "Play a few seconds to check the captions."
+    ]
+  },
+  {
+    "id": "volunteer",
+    "request": "Use notes.md for a warm, concise email from me to Casey. Make the scheduling question easy to answer. Sign it Noor.",
+    "notes": [
+      "The upstairs room is booked for the book club on Sunday.",
+      "We have 14 readers and only 10 chairs upstairs.",
+      "I'm bringing the books. I can't get there before 3.",
+      "Could Casey bring four folding chairs up from the lobby before we start at 3? I need an answer by Saturday morning so I can ask someone else if necessary."
+    ]
+  },
+  {
+    "id": "violin",
+    "request": "Use notes.md for a short passage from my memoir. I find this funny now. Keep it dry.",
+    "notes": [
+      "At nine I wanted to play the violin. My older sister could play it.",
+      "She let me borrow hers for a week. I spent the first three days learning to open the case without waking her.",
+      "I learned one tune. She knew which one.",
+      "When I asked how she could tell, she said I always stopped in the same place. I don't remember her exact words."
+    ]
+  },
+  {
+    "id": "labels",
+    "request": "Write a handover from our team to the afternoon shift using notes.md. They need to know what they can ship.",
+    "notes": [
+      "Our address printer went offline twice this morning.",
+      "We packed 27 parcels. 5 have an old address label underneath the new one. We haven't verified those 5 addresses. We don't know whether the printer outage was related.",
+      "The 5 are on the lower shelf. Leave them there until the office verifies the addresses.",
+      "Ship the remaining 22 today."
+    ]
+  },
+  {
+    "id": "river",
+    "request": "Turn notes.md into a very short first-person piece for the rowing club newsletter. The author is away, so use what you have.",
+    "notes": [
+      "I spent my first season looking at the back of the rower ahead of me.",
+      "At the last practice our coach said something that made me look up. I can't remember the words.",
+      "That was the first time I saw the heron that nests by the finish."
+    ]
+  },
+  {
+    "id": "kiln",
+    "request": "Write a studio log entry from notes.md in our voice. Keep the sequence of events clear and preserve the exact words from the notebook.",
+    "notes": [
+      "Our next step is to test a spare tile before we glaze another batch.",
+      "Tuesday afternoon we opened the kiln and found a patch of blue on each white bowl.",
+      "Monday morning we had tried a new brush. We don't know what caused the blue.",
+      "We left the bowls on the table. On Wednesday someone wrote “Leave one for me” in the notebook. We don't know who."
+    ]
+  }
+]

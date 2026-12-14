@@ -68,7 +68,7 @@ cd <skill-creator dir> && python3 -m scripts.aggregate_benchmark <abs path>/ai-t
 
 Limits of the with-model test:
 
-- **The evals were written for this skill.** Some assertions check things only its SKILL.md asks for, such as a "kept on purpose" list or a rewrite of pasted text. A fair reading separates assertions about what the user asked for from assertions about this skill's own conventions.
+- **The evals were written for this skill.** Some assertions check its conventions, such as preserving a backup when editing a file. Separate those scores from how well each response meets the user's request.
 - **Each eval runs in a subagent.** A fresh Claude Code session would be closer to real use. The brief lists the installed skills, and the Vale arm runs the hook by hand after each edit.
 - **The grading is blind to names, not to style.** `grade.py blind` redacts skill names, but a reply that opens "a branch per file" still gives its arm away.
-- **Three evals is a small sample.** Run at least three runs per arm before drawing conclusions.
+- **The sample is small.** Repeat each prompt at least three times per arm before drawing conclusions.

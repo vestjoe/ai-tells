@@ -23,7 +23,7 @@ Markdown and plain text files can be used as they are. Drop the parts that aren'
 ${CLAUDE_SKILL_DIR}/scripts/voice_stats.py <scratch>/*.txt
 ```
 
-Copy the numbers into the profile's `Numbers` section and round them to a range the writer can aim for. A median sentence of 17.4 words becomes a target of 15 to 19 words.
+Record the measurements in the profile's `Numbers` section as observations. Leave writers free to vary the rhythm.
 
 Headings, tables, and list items don't count toward these numbers, because they show how the document was laid out, not how the person writes. A book full of bullets still has a voice in its paragraphs.
 
@@ -35,7 +35,7 @@ Ask the person how they want new writing laid out, and put the answers in `Numbe
 - Headings: only the ones the notes give, or more.
 - Paragraph length, in sentences.
 
-With no preference given, the default is connected paragraphs. Lists are kept for steps the reader follows in order or values the reader looks up. Don't copy the samples' layout into the profile.
+If the author has no layout preferences, leave the choice to the writer.
 
 ## 4. Find the habits to avoid
 
@@ -43,7 +43,7 @@ With no preference given, the default is connected paragraphs. Lists are kept fo
 ${CLAUDE_SKILL_DIR}/../ai-tells-auditor/scripts/audit.sh --min=warning <scratch>/*.txt
 ```
 
-Count the hits per rule. Each warning or error rule with many hits across the samples goes under `Habits to avoid`, with the rule name and what to write instead. Leave suggestion-level habits alone (passives, hedges, an occasional em dash): the auditor treats them as often fine, and they may be part of how the person sounds. Skip rules whose hits come from the text export rather than the writing, such as sentences split across lines.
+Read recurring warnings and errors in context. Read `../ai-tells-auditor/references/standard.md` and apply its test for what the reader would lose. Put a pattern under `Habits to avoid` only when it hurts the writing across passages. Give the rule name, the harm and what to write instead. Keep deliberate patterns that help the reader. Skip export errors, suggestions and rules that don't fit the genre. A first-person account can use “I” throughout.
 
 ## 5. Find the habits to keep
 
@@ -54,7 +54,7 @@ Read enough of the samples to hear the writer: at least a few thousand words fro
 - link one sentence to the next
 - choose words, including the ones they never use
 
-Write each habit as an instruction, with an example of two or three connected sentences. Write the examples yourself, on a made-up topic. Don't take them from the samples, and don't paraphrase a sample sentence. The writer copies whatever the examples do, so run the auditor on the finished profile and rewrite any example it flags.
+Write each habit as an instruction, with an example of two or three connected sentences. Write the examples yourself, on a made-up topic. Don't take them from the samples, and don't paraphrase a sample sentence. The writer copies whatever the examples do, so run the auditor on the finished profile and review any flags in context.
 
 When the samples come from more than one author, describe one writer. Keep what they share and what the person asked for, and drop the habits that would make the voice sound like two people.
 

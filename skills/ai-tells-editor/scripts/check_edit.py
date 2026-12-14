@@ -10,20 +10,21 @@ Prints what the edit did, sentence by sentence:
   FACT       a number, name, quoted string, or code span in the edit that is not in
              the source, or a fenced code block that differs from the source
   GREW       a section (a heading starts one) with more words than before (a warning)
-  CHECK      a capitalized word at the start of a sentence that the source doesn't have
-             anywhere, in any case; it may be a new name (a warning: it doesn't change
-             the exit code or the new facts count)
+  CHECK      a possible new name, changed negation or reordered numbers in similar
+             sentences (a warning, excluded from the exit code and new facts count)
 The source is NOTES when given, else ORIGINAL. Bracketed placeholders such as [source]
 and link URLs are ignored. A capitalized word at the start of a sentence isn't a FACT,
 since most are ordinary words; CHECK lists the ones the source lacks.
 
 Known gaps:
+  The script checks tokens. Always read the result against the source for changes
+  of meaning, omitted points and unsupported claims.
   Numbers written as words aren't matched with digits, so "two" in the source doesn't
   cover "2" in the edit, and "2" in the source doesn't cover "two".
   An abbreviation ending in a period ends a sentence, so in "e.g. Foo" the word Foo
   counts as a sentence start and is never a FACT (CHECK can still list it).
 
-Exit codes: 0 no new facts, 1 at least one new fact, 2 bad arguments or unreadable file.
+Exit codes: 0 no FACT flags, 1 at least one FACT flag, 2 bad arguments or unreadable file.
 """
 
 import difflib
@@ -157,10 +158,15 @@ def fact_tokens(sentence):
 
 def prose_sentences(text):
     """Raw sentences of the prose and heading lines, keeping Markdown so code spans survive."""
+    def mask(m):
+        # A non-space marker keeps the preceding separator from swallowing
+        # a quote or code span at the start of the next sentence.
+        return 'x' * len(m.group())
+
     out = []
     for _, line in blocks(text, headings=True):
         line = re.sub(r'^\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+', '', line)
-        masked = blank(blank(line, CODE), QUOTE)  # no sentence break inside code or a quote
+        masked = QUOTE.sub(mask, CODE.sub(mask, line))
         pos = 0
         for m in re.finditer(r'(?<=[.!?])["\')\]]?\s+(?=\S)', masked):
             out.append(line[pos:m.start()])
@@ -175,7 +181,7 @@ def fences(text):
 
 def facts(text):
     """Normalized fact tokens in text: numbers, quoted strings, code spans, names."""
-    return {key for sent in prose_sentences(text) for _, _, key in fact_tokens(sent)}
+    return {(kind, key) for sent in prose_sentences(text) for kind, _, key in fact_tokens(sent)}
 
 
 def new_facts(source, edited):
@@ -185,7 +191,7 @@ def new_facts(source, edited):
     for sent in prose_sentences(edited):
         seen = set()
         for kind, shown, key in fact_tokens(sent):
-            have = key in source_words if kind == 'name' else key in known
+            have = key in source_words if kind == 'name' else (kind, key) in known
             if not have and (kind, key) not in seen:
                 seen.add((kind, key))
                 out.append((shown, norm(sent)))
@@ -211,6 +217,40 @@ def new_starts(source, edited):
     return out
 
 
+def meaning_checks(source, edited):
+    """Look for small, consequential changes in otherwise matching sentences."""
+    def signals(text):
+        for sentence in prose_sentences(text):
+            body = blank(blank(blank(sentence, PLACEHOLDER), CODE), QUOTE).lower().replace('’', "'")
+            body = re.sub(r"\b(can't|cannot)\b", 'can not', body)
+            body = re.sub(r"\bwon't\b", 'will not', body)
+            body = re.sub(r"n't\b", ' not', body)
+            negative = bool(re.search(r'\b(no|not|never|without)\b', body))
+            numbers = tuple(m.group().replace(',', '').rstrip('.:/-') for m in NUMBER.finditer(body))
+            # Match common pairs like "didn't retry" and "retried". This
+            # rough stem is only for review hints, never for FACT decisions.
+            body = re.sub(r'\b(do|does|did|no|not|never|without)\b', '', body)
+            body = re.sub(r'ied\b', 'y', body)
+            words = tuple(re.sub(r'(?<=[a-z]{3})ed?$', '', w) for w in re.findall(r'[a-z]+', body))
+            if words:
+                yield words, (negative, numbers), sentence
+
+    known = {}
+    for words, signals_before, sentence in signals(source):
+        known.setdefault(words, {})[signals_before] = sentence
+    for words, (negative, numbers), sentence in signals(edited):
+        matches = known.get(words, {})
+        if len(matches) != 1 or (negative, numbers) in matches:
+            continue
+        (was_negative, previous), original = next(iter(matches.items()))
+        if sorted(numbers) != sorted(previous):
+            continue
+        if negative != was_negative:
+            yield 'negation changed', original, sentence
+        if numbers != previous:
+            yield 'numbers reordered', original, sentence
+
+
 def main(argv):
     if len(argv) not in (3, 4):
         print(__doc__.strip(), file=sys.stderr)
@@ -221,7 +261,8 @@ def main(argv):
         print(exc, file=sys.stderr)
         return 2
     r = compare(orig, edited)
-    found = new_facts(notes[0] if notes else orig, edited)
+    source = notes[0] if notes else orig
+    found = new_facts(source, edited)
     print('words {0} -> {1}; sentences kept {2}, cut {3}, reworded {4}, new {5}; new facts {6}'.format(
         *r['words'], r['kept'], len(r['cut']), len(r['reworded']), len(r['new']), len(found)))
     for s in r['cut']:
@@ -234,8 +275,10 @@ def main(argv):
         print('FACT:     "{0}" in: {1}'.format(token, s))
     for s, n0, n1 in r['grew']:
         print('GREW:     section "{0}" {1} -> {2} words'.format(s, n0, n1))
-    for w, s in new_starts(notes[0] if notes else orig, edited):
+    for w, s in new_starts(source, edited):
         print('CHECK:    "{0}" starts a sentence and is not in the source: {1}'.format(w, s))
+    for reason, before, after in meaning_checks(source, edited):
+        print('CHECK:    {0}: {1}\n    source: {2}'.format(reason, after, before))
     return 1 if found else 0
 
 
