@@ -6,7 +6,7 @@ The writer uses the facts in your notes. It can lead with what the next shift sh
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-  <img alt="The writer turns notes into one draft. For that draft or your own, you can ask for a review, request edits directly, or choose which review findings to apply. The editor saves the original file and checks changes against the source. A voice profile is optional for all three skills." src="assets/flow-light.svg">
+  <img alt="The writer saves a draft beside a notes file or replies in chat for pasted notes. You can ask for feedback, request edits directly or choose fixes from a review. The editor backs up files before editing and returns pasted edits in chat. After a script checks for possible factual changes, the editor reads the revision against your notes or original draft. A voice profile is optional." src="assets/flow-light.svg">
 </picture>
 
 ## Install
@@ -64,7 +64,9 @@ In Claude Code you can also run a skill directly.
 
 **Reviewing.** Ask for feedback on a file, folder or pasted text. The auditor uses Vale to find stock wording and reads for problems such as unsupported claims, unclear instructions and repeated openings. Supply the source if you want a comparison. You get the findings in chat unless you ask for a report file.
 
-**Editing.** Ask for a general edit, specify a change directly or pick findings from a review. For a file, the editor saves the original as `<name>.orig.md` and edits in place. It chooses a fresh backup name if one already exists. For pasted text, it replies with the edited version. The editor checks the result against your notes if supplied, or against the original draft. Ask for a detailed change log or claim-by-claim comparison if needed.
+**Editing.** Ask for a general edit, specify a change directly or pick findings from a review. Paste a draft to get the edited text in chat. For a file, the editor saves the original as `<name>.orig.md` and chooses a fresh backup name if that one already exists. It edits in place unless you specify another destination.
+
+For both kinds of edits, `check_edit.py` flags possible factual changes. The editor then compares the revision with your notes or, if you supplied none, the original draft. It checks for lost details, changes in meaning and unsupported claims even when the script finds nothing. You can ask for a detailed change log or a claim-by-claim comparison.
 
 ## Voices
 
